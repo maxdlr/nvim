@@ -31,6 +31,18 @@ local dashboard = {
 require('snacks').setup {
   dashboard = dashboard,
 
+  -- lazygit = {
+  --   config = {
+  --     os = {
+  --       -- default `nvim-remote` preset hardcodes `--remote-tab`, always opening
+  --       -- a new tab. Use `--remote-expr` to call Reveal_or_vsplit (lua/utils.lua)
+  --       -- instead: focuses the file's window if already open, else right vsplit.
+  --       edit = [[[ -z "$NVIM" ] && (nvim -- {{filename}}) || (nvim --server "$NVIM" --remote-expr "v:lua.Reveal_or_vsplit('{{filename}}')")]],
+  --       editAtLine = [[[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || (nvim --server "$NVIM" --remote-expr "v:lua.Reveal_or_vsplit('{{filename}}', {{line}})")]],
+  --     },
+  --   },
+  -- },
+
   explorer = {
     list = {
       keys = {
@@ -198,6 +210,7 @@ vim.keymap.set('n', '<leader>/', function() Snacks.picker.grep() end, { desc = '
 
 -- replace with an autocommand
 vim.keymap.set('n', '<leader>e', function() Snacks.explorer() end, { desc = 'Srch Grep files' })
+vim.keymap.set('n', '<leader>E', function() Snacks.explorer.reveal() end, { desc = 'Srch Grep files' })
 
 vim.keymap.set('n', '<leader>si', function() Snacks.picker.icons() end, { desc = 'Search Nerd icons' })
 vim.keymap.set('n', '<leader>sC', function() Snacks.picker.files { cwd = vim.fn.stdpath 'config' } end, { desc = ' Nvim [C]onfiguration files' })
@@ -205,7 +218,8 @@ vim.keymap.set('n', '<leader>s:', function() Snacks.picker.command_history() end
 vim.keymap.set('n', '<leader>sR', function() Snacks.picker.resume() end, { desc = 'Resume' })
 vim.keymap.set('n', '<leader>sk', function() Snacks.picker.keymaps() end, { desc = 'Keymaps' })
 vim.keymap.set('n', '<leader>sh', function() Snacks.picker.help() end, { desc = 'Help' })
-vim.keymap.set('n', '<leader>sj', function() Snacks.picker.jumps() end, { desc = 'Srch Jumps' })
+vim.keymap.set('n', '<leader>j', function() Snacks.picker.jumps() end, { desc = 'Jumps' })
+vim.keymap.set('n', '<leader>sf', function() Snacks.picker.files { cwd = vim.fn.expand '%:p:h' } end, { desc = 'Find files in parent directory' })
 
 vim.keymap.set('n', '<leader>uT', function() Snacks.picker.colorschemes() end, { desc = 'Themes' })
 

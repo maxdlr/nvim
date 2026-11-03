@@ -1,4 +1,21 @@
 local vim = vim
+
+--- Logs anything (string, table, number, nil, ...) as a Snacks notification.
+--- Useful for debugging code that runs during redraws (e.g. statusline/
+--- tabline `fmt` functions), where `print()` gets wiped before you can read
+--- it.
+---
+--- Reuses the same notification id by default, so calling it repeatedly
+--- (e.g. from a loop or a function invoked on every redraw) updates a single
+--- toast in place instead of stacking dozens of them.
+---@param value any Value to log — tables are pretty-printed
+---@param opts? { id?: string } Pass a different `id` to show a separate toast
+function Log(value, opts)
+  opts = opts or {}
+  local text = type(value) == 'string' and value or vim.inspect(value)
+  Snacks.notify(text, { id = opts.id or 'log', title = 'Log', level = 'debug' })
+end
+
 local api = vim.api
 
 function Create_autoCmdGroups(definitions)
@@ -107,6 +124,47 @@ function Bezier_timing(x1, y1, x2, y2, total_ms)
     local time_after = progress_to_time(step / total) * total_ms
     return math.max(1, math.floor(time_after - time_before + 0.5))
   end
+end
+
+--- Reveals `file` in an existing window across all tabpages if one is
+--- already showing it, focusing that window instead of opening a duplicate.
+--- If no window has it open, opens it in a new right vertical split of the
+--- current window.
+---
+--- Used as the target of lazygit's `e` keybinding (see `os.edit`/
+--- `os.editAtLine` in lua/plugins/snacks.lua): lazygit's `nvim-remote`
+--- preset normally forces `--remote-tab`, which always creates a new tab.
+--- This gives "focus if open, else split" behaviour instead.
+---@param file string Absolute path to the file
+---@param line? number 1-indexed line to jump to (optional)
+---@return nil
+function Reveal_or_vsplit(file, line)
+  -- Resolve symlinks (e.g. macOS /tmp -> /private/tmp) so comparisons against
+  -- nvim_buf_get_name — which stores the resolved path — don't false-negative
+  -- and open a duplicate split for a file that's already open.
+  local target = vim.uv.fs_realpath(file) or vim.fn.fnamemodify(file, ':p')
+
+  -- Clamps to the buffer's last line so a stale/out-of-range line number
+  -- (e.g. from a diff hunk after the file shrank) doesn't error instead of
+  -- just jumping as close as possible, matching `nvim +{{line}}`'s behaviour.
+  local function set_cursor(win, buf)
+    if not line then return end
+    local last_line = vim.api.nvim_buf_line_count(buf)
+    vim.api.nvim_win_set_cursor(win, { math.min(line, last_line), 0 })
+  end
+
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    local buf_name = vim.api.nvim_buf_get_name(buf)
+    if (vim.uv.fs_realpath(buf_name) or buf_name) == target then
+      vim.api.nvim_set_current_win(win)
+      set_cursor(win, buf)
+      return
+    end
+  end
+
+  vim.cmd('vsplit ' .. vim.fn.fnameescape(target))
+  set_cursor(0, vim.api.nvim_get_current_buf())
 end
 
 ---@param file string

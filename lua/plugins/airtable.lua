@@ -20,9 +20,11 @@ local fieldNames = {
   qaAssignee = 'QA Assignee',
   todo = 'To do',
   enCours = 'En cours',
+  backlog = 'Backlog',
   prAValider = 'PR à Valider',
   bloque = 'Bloqué',
   pretAQA = 'Prêt à QA',
+  pretAPrio = 'Prêt à prio',
   titre = 'Titre',
   reviewers = 'Reviewers',
   description = 'Description',
@@ -38,14 +40,20 @@ local status_result_line = {
     { value = fieldNames.enCours, color = '#FFBF5E' },
     { value = fieldNames.prAValider, color = '#5F94E3' },
     { value = fieldNames.bloque, color = '#8E8E8E' },
+    { value = fieldNames.pretAPrio, color = '#B15EC6' },
+    { value = fieldNames.backlog, color = '#6BFFFF' },
+    { value = fieldNames.pretAQA, color = '#C6E354' },
   },
 }
 
 local status_result_line_prefix = {
-  { { icon = '󰲶', color = '#FFBF5E' }, { field = fieldNames.status, value = fieldNames.enCours } },
-  { { icon = '󱖫', color = '#E32424' }, { field = fieldNames.status, value = fieldNames.todo } },
-  { { icon = '', color = '#5F94E3' }, { field = fieldNames.status, value = fieldNames.prAValider } },
-  { { icon = '', color = '#8E8E8E' }, { field = fieldNames.status, value = fieldNames.bloque } },
+  { { icon = '󱖫', color = status_result_line.hl[1].color }, { field = fieldNames.status, value = fieldNames.todo } },
+  { { icon = '󰲶', color = status_result_line.hl[2].color }, { field = fieldNames.status, value = fieldNames.enCours } },
+  { { icon = '', color = status_result_line.hl[3].color }, { field = fieldNames.status, value = fieldNames.prAValider } },
+  { { icon = '', color = status_result_line.hl[4].color }, { field = fieldNames.status, value = fieldNames.bloque } },
+  { { icon = '', color = status_result_line.hl[5].color }, { field = fieldNames.status, value = fieldNames.pretAPrio } },
+  { { icon = '', color = status_result_line.hl[6].color }, { field = fieldNames.status, value = fieldNames.backlog } },
+  { { icon = '', color = status_result_line.hl[7].color }, { field = fieldNames.status, value = fieldNames.pretAQA } },
 }
 
 require('airtable').setup {
@@ -67,7 +75,7 @@ require('airtable').setup {
       { key = 'Title', field = fieldNames.titre },
       { key = 'Created By', field = fieldNames.createdBy },
       { key = 'QA Assignee', field = fieldNames.qaAssignee },
-      { key = 'Last update', field = fieldNames.lastStatusChange },
+      { key = 'Last update', field = fieldNames.lastStatusChange, date_format = 'short_date' },
       { key = 'Reviewers', field = fieldNames.reviewers },
       { key = 'Priority', field = fieldNames.priority },
       { key = 'Status', field = fieldNames.status },
@@ -80,11 +88,11 @@ require('airtable').setup {
 
     editable = {
       { field = fieldNames.status, type = 'select' },
-      { field = fieldNames.lienPR, type = 'text', name = 'Edit Lien PR' },
-      { field = fieldNames.featureFlag, type = 'text', name = 'Edit ff' },
-      { field = fieldNames.todoDev, type = 'text', name = 'Edit Todo Dev' },
-      { field = fieldNames.loe, type = 'text', name = 'Edit LOE' },
-      { field = fieldNames.raf, type = 'text', name = 'Edit RAF' },
+      { field = fieldNames.lienPR, type = 'text' },
+      { field = fieldNames.featureFlag, type = 'text' },
+      { field = fieldNames.todoDev, type = 'text' },
+      { field = fieldNames.loe, type = 'text' },
+      { field = fieldNames.raf, type = 'text' },
     },
 
     style = {
@@ -129,6 +137,33 @@ require('airtable').setup {
     },
 
     {
+      name = 'Mine Prep',
+
+      filters = {
+        { field = fieldNames.assignee, value = 'maxime@gedeon.io', by = 'email' },
+        {
+          field = fieldNames.status,
+          value = {
+            fieldNames.pretAPrio,
+            fieldNames.backlog,
+          },
+        },
+      },
+
+      sort = { field = fieldNames.status, order = 'asc' },
+
+      result_line = {
+        status_result_line,
+        { field = fieldNames.titre, hl = '#E3E3E3' },
+        { field = fieldNames.priority, hl = '#00FFFF' },
+        { field = fieldNames.createdBy, hl = '#F2BCFF' },
+        { field = fieldNames.application },
+      },
+
+      result_line_prefix = status_result_line_prefix,
+    },
+
+    {
       name = 'Everyone',
 
       filters = {
@@ -136,6 +171,8 @@ require('airtable').setup {
           field = fieldNames.status,
           value = {
             fieldNames.todo,
+            fieldNames.pretAQA,
+            fieldNames.pretAPrio,
             fieldNames.enCours,
             fieldNames.prAValider,
           },
@@ -145,7 +182,8 @@ require('airtable').setup {
       sort = { field = fieldNames.lastStatusChange, order = 'desc' },
 
       result_line = {
-        { field = fieldNames.lastStatusChange },
+        status_result_line,
+        { field = fieldNames.lastStatusChange, date_format = 'short_date' },
         { field = fieldNames.assignee, hl = '#48FF1B' },
         { field = fieldNames.createdBy, hl = '#F2BCFF' },
         { field = fieldNames.titre, hl = '#E3E3E3' },
@@ -161,6 +199,12 @@ local menu = {
     icon = '🫱',
     label = 'Mine',
     action = function() require('airtable').open 'Mine' end,
+    color = '#D1FF1B',
+  },
+  {
+    icon = '🫱',
+    label = 'Pre Mine',
+    action = function() require('airtable').open 'Mine Prep' end,
     color = '#D1FF1B',
   },
   {

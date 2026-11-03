@@ -8,5 +8,5 @@ require('auto-save').setup {
     defer_save = { 'InsertLeave', 'TextChanged' }, -- vim events that trigger a deferred save (saves after `debounce_delay`)
     cancel_deferred_save = { 'InsertEnter' }, -- vim events that cancel a pending deferred save
   },
-  debounce_delay = 1000,
+  debounce_delay = 2000,
 }

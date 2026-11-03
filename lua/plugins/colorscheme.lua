@@ -31,8 +31,8 @@ require('neon').setup {
     highlights.LineNrAbove = { fg = '#FF0055', bold = false }
     highlights.LineNrBelow = { fg = '#E9AC5B', bold = false }
     highlights.CursorLineNr = { fg = '#FFFFFF', bold = true }
-    highlights.CursorLine = { bg = '#403345', bold = true }
-    highlights.CursorColumn = { bg = '#403345', bold = true }
+    highlights.CursorLine = { bg = '#353A50', bold = true }
+    highlights.CursorColumn = { bg = '#353A50', bold = true }
     highlights.WinSeparator = { fg = '#FF0055', bg = '#000000' }
     -- highlights.ModeMsg = { bg = '#FFFFFF', fg = '#000000' }
     --

@@ -15,7 +15,7 @@ require('which-key').setup {
     -- { '<leader>d', group = ' Debug', mode = { 'n' } },
 
     { '<leader>e', icon = { icon = '', color = 'orange' } },
-    { '<leader>E', icon = { icon = '', color = 'orange' } },
+    -- { '<leader>E', icon = { icon = '', color = 'orange' } },
 
     { '<leader>g', group = ' Git', mode = { 'n' } },
     { '<leader>gs', icon = '󰍜' },

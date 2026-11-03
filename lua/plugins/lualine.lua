@@ -131,9 +131,36 @@ require('lualine').setup {
                 },
               }
             end
+
+            -- ---@param filetype string
+            -- local filetype_replacements = function(filetype)
+            --   return {
+            --     {
+            --       pattern = '^neo%-tree.*',
+            --       replacement = '󰙅',
+            --     },
+            --     {
+            --       pattern = '^Airtable.*',
+            --       replacement = function()
+            --         if #buf_name > 50 then
+            --           return buf_name:sub(1, 50) .. '...'
+            --         else
+            --           return buf_name
+            --         end
+            --       end,
+            --     },
+            --   }
+            -- end
+
             for i = 1, winlist do
               local win_bufnr = buflist[i]
-              local win_bufname = vim.fn.bufname(win_bufnr):gsub('%..*$', '')
+
+              if vim.bo[win_bufnr].filetype == 'snacks_picker_list' then
+                table.insert(buf_names, '󰙅')
+                goto continue
+              end
+
+              local win_bufname = vim.fn.fnamemodify(vim.fn.bufname(win_bufnr), ':t'):gsub('%..*$', '')
 
               -- if win_bufname includes one of the patterns in buf_names_replacements, replace it with the replacement
               for _, replacement in ipairs(buf_names_replacements(win_bufname)) do
@@ -142,8 +169,11 @@ require('lualine').setup {
                 end
               end
 
-              if win_bufname ~= '' then table.insert(buf_names, vim.fn.fnamemodify(win_bufname, ':t')) end
+              if win_bufname ~= '' then table.insert(buf_names, vim.fn.fnamemodify(win_bufname, ':r')) end
+
+              ::continue::
             end
+
             -- ┃
             name = table.concat(buf_names, ' | ')
           end

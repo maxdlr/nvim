@@ -198,16 +198,16 @@ vim.keymap.set('n', '<leader>\\', function() builtin.grep_string{
 
 } end, { desc = 'Srch under cursor' })
 
-vim.keymap.set(
-  'n',
-  '<leader>sf',
-  function()
-    local cwd = vim.fn.expand '%:p:h:h'
-    builtin.find_files {
-      cwd = cwd,
-      prompt_title = 'Parent dir',
-      entry_maker = telescope_entry_maker.file_entry_maker { cwd = cwd },
-    }
-  end,
-  { desc = 'Find files in parent directory' }
-)
+-- vim.keymap.set(
+--   'n',
+--   '<leader>sf',
+--   function()
+--     local cwd = vim.fn.expand '%:p:h'
+--     builtin.find_files {
+--       cwd = cwd,
+--       prompt_title = 'Parent dir',
+--       entry_maker = telescope_entry_maker.file_entry_maker { cwd = cwd },
+--     }
+--   end,
+--   { desc = 'Find files in parent directory' }
+-- )

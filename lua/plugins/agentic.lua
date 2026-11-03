@@ -44,15 +44,15 @@ agentic.setup {
       },
     },
 
-    -- switch_provider = '<localLeader>s', -- Switch ACP provider
-    -- switch_model = '<localLeader>M', -- Switch model
-    -- change_thought_level = '<localLeader>t', -- Select thought effort level
-    open_options = '', -- Open options modal
-    -- select_session = '<localLeader>l', -- List and open a session
-    next_session = '<localLeader>]', -- Open the next session
-    prev_session = '<localLeader>[', -- Open the previous session
-    -- destroy_session = '<localLeader>D', -- Destroy the current session
-    -- stop_generation = '<localLeader>x', -- Stop current generation or tool execution
+    switch_provider = '<localLeader>As', -- Switch ACP provider
+    switch_model = '<localLeader>AM', -- Switch model
+    change_thought_level = '<localLeader>At', -- Select thought effort level
+    open_options = '<localLeader>Ao', -- Open options modal
+    select_session = '<localLeader>Al', -- List and open a session
+    next_session = '<localLeader>A]', -- Open the next session
+    prev_session = '<localLeader>A[', -- Open the previous session
+    destroy_session = '<localLeader>AD', -- Destroy the current session
+    stop_generation = '<localLeader>Ax', -- Stop current generation or tool execution
   },
 
   prompt = {
@@ -70,6 +70,29 @@ agentic.setup {
         mode = { 'n' },
       },
     },
+  },
+
+  hooks = {
+    on_response_complete = function(data)
+      -- data.session_id: string - The ACP session ID
+      -- data.session_key: integer - Stable session identity
+      -- data.tab_page_id: number|nil - Where the session is when the response
+      --   completed, not where it was when the prompt was submitted
+      -- data.success: boolean - Whether response completed without error
+      -- data.error: table|nil - Error details if failed
+      if data.success then
+        vim.notify('Session ' .. data.session_key .. ' finished!')
+      else
+        vim.notify('Agent error: ' .. vim.inspect(data.error), vim.log.levels.ERROR)
+      end
+    end,
+  },
+
+  slash_commands = {
+    auto_trigger = false,
+  },
+  file_picker = {
+    auto_trigger = false,
   },
 }
 
@@ -125,6 +148,12 @@ local cmds = {
     icon = '',
     label = 'Switch model',
     action = function() agentic.switch_model() end,
+    color = '#438EFF',
+  },
+  {
+    icon = '',
+    label = 'Change mode',
+    action = function() agentic.change_mode() end,
     color = '#438EFF',
   },
   { label = '------ Sessions ------', action = false },

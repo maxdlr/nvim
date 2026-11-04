@@ -196,6 +196,10 @@
       "rev": "8e8795368391036643b622875a6da6a51bcd33f4",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
+    "sidekick.nvim": {
+      "rev": "3d80a47e6375f6d647c9695d3afea6fa1b3275df",
+      "src": "https://github.com/folke/sidekick.nvim"
+    },
     "skipper.nvim": {
       "rev": "f8780c5e6b74202f83007162f5881ff20be1966e",
       "src": "https://github.com/beargruug/skipper.nvim"

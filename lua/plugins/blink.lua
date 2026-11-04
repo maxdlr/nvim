@@ -201,55 +201,55 @@ require('blink.cmp').setup {
   },
 
   sources = {
-    per_filetype = {
-      -- You can also enable copilot here if you want copilot suggestions in the Prompt buffer
-      AgenticInput = { 'agentic_slash', 'agentic_at' },
-    },
+    -- per_filetype = {
+    --   -- You can also enable copilot here if you want copilot suggestions in the Prompt buffer
+    --   AgenticInput = { 'agentic_slash', 'agentic_at' },
+    -- },
 
     providers = {
-      agentic_slash = {
-        -- blink.cmp.sources.complete_func has no get_trigger_characters, so
-        -- typing "/" alone never opens the completion menu (it's not a
-        -- keyword char either). blink_agentic_slash_source wraps it to add
-        -- "/" as a trigger character. See lua/blink_agentic_sources.lua.
-        module = 'blink_agentic_slash_source',
-        name = 'AgenticSlash',
-        -- Detect / at the start of the prompt input to trigger slash command completions
-        enabled = function()
-          local cursor = vim.api.nvim_win_get_cursor(0)
-          if cursor[1] ~= 1 then return false end
-          local before = vim.api.nvim_get_current_line():sub(1, cursor[2])
-          return before:match '^/[^%s]*$' ~= nil
-        end,
-        opts = { complete_func = function() return "v:lua.require'agentic.acp.slash_commands'.complete_func" end },
-        -- Fix output by removing / added in label details
-        transform_items = function(_, items)
-          for _, item in ipairs(items) do
-            if item.labelDetails then item.labelDetails.detail = nil end
-          end
-          return items
-        end,
-      },
+      -- agentic_slash = {
+      --   -- blink.cmp.sources.complete_func has no get_trigger_characters, so
+      --   -- typing "/" alone never opens the completion menu (it's not a
+      --   -- keyword char either). blink_agentic_slash_source wraps it to add
+      --   -- "/" as a trigger character. See lua/blink_agentic_sources.lua.
+      --   module = 'blink_agentic_slash_source',
+      --   name = 'AgenticSlash',
+      --   -- Detect / at the start of the prompt input to trigger slash command completions
+      --   enabled = function()
+      --     local cursor = vim.api.nvim_win_get_cursor(0)
+      --     if cursor[1] ~= 1 then return false end
+      --     local before = vim.api.nvim_get_current_line():sub(1, cursor[2])
+      --     return before:match '^/[^%s]*$' ~= nil
+      --   end,
+      --   opts = { complete_func = function() return "v:lua.require'agentic.acp.slash_commands'.complete_func" end },
+      --   -- Fix output by removing / added in label details
+      --   transform_items = function(_, items)
+      --     for _, item in ipairs(items) do
+      --       if item.labelDetails then item.labelDetails.detail = nil end
+      --     end
+      --     return items
+      --   end,
+      -- },
 
-      agentic_at = {
-        -- Same trigger-character issue as agentic_slash above, for "@".
-        module = 'blink_agentic_at_source',
-        -- Detect @ is before the cursor to trigger file picker completions
-        name = 'AgenticAt',
-        enabled = function()
-          local col = vim.api.nvim_win_get_cursor(0)[2]
-          local before = vim.api.nvim_get_current_line():sub(1, col)
-          return (before:match '^@[^%s]*$' or before:match '[%s]@[^%s]*$') ~= nil
-        end,
-        opts = { complete_func = function() return "v:lua.require'agentic.ui.file_picker'.complete_func" end },
-        -- Fix output by removing @ added in label details
-        transform_items = function(_, items)
-          for _, item in ipairs(items) do
-            if item.labelDetails then item.labelDetails.detail = nil end
-          end
-          return items
-        end,
-      },
+      -- agentic_at = {
+      --   -- Same trigger-character issue as agentic_slash above, for "@".
+      --   module = 'blink_agentic_at_source',
+      --   -- Detect @ is before the cursor to trigger file picker completions
+      --   name = 'AgenticAt',
+      --   enabled = function()
+      --     local col = vim.api.nvim_win_get_cursor(0)[2]
+      --     local before = vim.api.nvim_get_current_line():sub(1, col)
+      --     return (before:match '^@[^%s]*$' or before:match '[%s]@[^%s]*$') ~= nil
+      --   end,
+      --   opts = { complete_func = function() return "v:lua.require'agentic.ui.file_picker'.complete_func" end },
+      --   -- Fix output by removing @ added in label details
+      --   transform_items = function(_, items)
+      --     for _, item in ipairs(items) do
+      --       if item.labelDetails then item.labelDetails.detail = nil end
+      --     end
+      --     return items
+      --   end,
+      -- },
 
       buffer = {
         score_offset = -5, -- Tune by preference

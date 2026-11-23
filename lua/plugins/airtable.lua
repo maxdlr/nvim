@@ -119,6 +119,7 @@ require('airtable').setup {
             fieldNames.enCours,
             fieldNames.prAValider,
             fieldNames.pretAQA,
+            fieldNames.bloque,
           },
         },
       },

@@ -1,3 +1,4 @@
+-- sess_b1c1c521-3049-4fb3-b0bf-c827df275ca1
 vim.pack.add { Gh 'folke/sidekick.nvim' }
 require('sidekick').setup {
   cli = {
@@ -5,16 +6,12 @@ require('sidekick').setup {
       layout = 'right',
       float = { width = 0.9, height = 0.9 },
       split = { width = 80, height = 20 },
+      keys = {
+        normal_mode = { '<c-q>', 'stopinsert', mode = 't' },
+      },
     },
     tools = {
       kiro = {
-        cmd = { 'kiro-cli' },
-        is_proc = '\\<kiro\\>',
-        url = 'https://kiro.dev',
-      },
-      -- Separate tool entry so resumed sessions get their own tmux/session id
-      -- and never collide with (or overwrite) the plain `kiro` session.
-      kiro_resume = {
         cmd = { 'kiro-cli' },
         is_proc = '\\<kiro\\>',
         url = 'https://kiro.dev',
@@ -25,20 +22,16 @@ require('sidekick').setup {
     mux = {
       backend = 'tmux',
       enabled = true,
+      create = 'window',
     },
   },
 }
 
--- Kill (not just detach) a sidekick CLI session, including sessions that are
--- detached from the current window or running externally in tmux/zellij.
--- `cli.close()` only detaches; the underlying mux session keeps running.
 local function kill_session(state)
   if not state or not state.session then return end
   local Session = require 'sidekick.cli.session'
   local session = state.session
 
-  -- Detach sidekick first so its internal state stays consistent, and close
-  -- the embedded terminal (which also stops its job) if one is attached.
   pcall(Session.detach, session)
   if state.terminal then pcall(function() state.terminal:close() end) end
 
@@ -61,7 +54,15 @@ local function kill_session(state)
   vim.notify(('Killed sidekick session `%s`'):format(state.tool.name), vim.log.levels.INFO)
 end
 
--- Pick any running session (attached, detached, or external) and kill it.
+local function select_session()
+  require('sidekick.cli.ui.select').select {
+    filter = { started = true },
+    cb = function(state)
+      if state then require('sidekick.cli').toggle { name = state.tool.name, focus = true } end
+    end,
+  }
+end
+
 local function kill_pick()
   require('sidekick.cli.ui.select').select {
     filter = { started = true },
@@ -71,7 +72,6 @@ local function kill_pick()
   }
 end
 
--- Kill every running session without prompting.
 local function kill_all()
   local states = require('sidekick.cli.state').get { started = true }
   if vim.tbl_isempty(states) then
@@ -83,28 +83,90 @@ local function kill_all()
   end
 end
 
--- Prompt for a kiro session id and launch `kiro-cli --resume-id <id>` in its
--- own dedicated session (tool `kiro_resume`), separate from the plain `kiro`
--- session so resuming never clobbers a normal running session.
---
--- The sidekick terminal starts insert-mode on focus (`WinEnter` -> `startinsert`),
--- and dressing.nvim's vim.ui.input cancels itself on `BufLeave`. If a sidekick
--- CLI window is focused (or grabs focus back) while the input is opening, the
--- prompt gets silently cancelled before it can be used. Blur any focused
--- sidekick terminal first, then open the prompt on the next tick so no
--- pending focus event can close it out from under us.
+local function resume_id(id)
+  if not id or id == '' then return end
+
+  local existing = require('sidekick.cli.state').get { name = 'kiro', started = true }
+  for _, s in ipairs(existing) do
+    kill_session(s)
+  end
+
+  local Config = require 'sidekick.config'
+  Config.cli.tools.kiro.cmd = { 'kiro-cli', '--resume-id', id }
+
+  local toggle = function() require('sidekick.cli').toggle { name = 'kiro', focus = true } end
+  if vim.tbl_isempty(existing) then
+    toggle()
+  else
+    vim.defer_fn(toggle, 150)
+  end
+end
+
 local function kiro_resume()
   local state = require('sidekick.cli.state').get({ attached = true, terminal = true })[1]
   if state and state.terminal and state.terminal:is_focused() then state.terminal:blur() end
 
-  vim.schedule(function()
-    vim.ui.input({ prompt = 'Kiro session id to resume: ' }, function(id)
-      if not id or id == '' then return end
-      local Config = require 'sidekick.config'
-      Config.cli.tools.kiro_resume.cmd = { 'kiro-cli', '--resume-id', id }
-      require('sidekick.cli').toggle { name = 'kiro_resume', focus = true }
-    end)
-  end)
+  vim.schedule(function() vim.ui.input({ prompt = 'Kiro session id to resume: ' }, resume_id) end)
+end
+
+local function kiro_sessions_picker()
+  local cwd = require('sidekick.cli.session').cwd()
+
+  local out = vim.system({ 'kiro-cli', 'chat', '--list-sessions', '--format', 'json' }, { text = true, cwd = cwd }):wait()
+  if out.code ~= 0 then
+    vim.notify('Failed to list kiro sessions:\n' .. (out.stderr or ''), vim.log.levels.ERROR)
+    return
+  end
+
+  local ok, decoded = pcall(vim.json.decode, out.stdout or '')
+  if not ok or type(decoded) ~= 'table' then
+    vim.notify('Could not parse kiro session list', vim.log.levels.ERROR)
+    return
+  end
+
+  local sessions = {}
+  for _, env in ipairs(decoded) do
+    vim.list_extend(sessions, env.sessions or {})
+  end
+  if vim.tbl_isempty(sessions) then
+    vim.notify('No saved kiro sessions for this directory', vim.log.levels.INFO)
+    return
+  end
+
+  table.sort(sessions, function(a, b) return (a.updatedAt or '') > (b.updatedAt or '') end)
+
+  local items = {} ---@type table[]
+  for i = 1, math.min(10, #sessions) do
+    local s = sessions[i]
+    local title = s.title and s.title ~= '' and s.title or '(no title)'
+    items[#items + 1] = {
+      idx = i,
+      session_id = s.sessionId,
+      text = ('%s %s %s'):format(title, s.sessionId or '', s.source or ''), -- matched against by the picker
+      title = title,
+      updated_at = s.updatedAt,
+      source = s.source,
+    }
+  end
+
+  Snacks.picker.pick {
+    source = 'kiro_sessions',
+    items = items,
+    format = function(item)
+      local when = (item.updated_at or ''):gsub('T', ' '):gsub('%..*$', '')
+      return {
+        { item.title, 'SnacksPickerLabel' },
+        { '  ' },
+        { when, 'SnacksPickerComment' },
+        { '  ' },
+        { '[' .. (item.source or '?') .. ']', 'SnacksPickerSpecial' },
+      }
+    end,
+    confirm = function(picker, item)
+      picker:close()
+      if item then resume_id(item.session_id) end
+    end,
+  }
 end
 
 local map = vim.keymap.set
@@ -112,10 +174,15 @@ local map = vim.keymap.set
 map('n', '<M-h>', function() require('sidekick').nes_jump_or_apply() end, { expr = true, desc = 'Goto/Apply Next Edit Suggestion' })
 
 map('n', '<leader>ae', function() require('sidekick.nes').toggle() end, { desc = 'Toggle Next Edit Suggestions' })
-map('n', '<leader>aa', function() require('sidekick.cli').toggle() end, { desc = 'Sidekick Toggle CLI' })
-map('n', '<leader>ac', function() require('sidekick.cli').toggle { name = 'copilot', focus = true } end, { desc = 'Sidekick Toggle Copilot' })
-map('n', '<leader>ak', function() require('sidekick.cli').toggle { name = 'kiro', focus = true } end, { desc = 'Sidekick Toggle Kiro' })
-map('n', '<leader>aK', kiro_resume, { desc = 'Sidekick Resume Kiro Session (by id)' })
+map('n', '<leader>aa', function()
+  require('sidekick.config').cli.tools.kiro.cmd = { 'kiro-cli' }
+  require('sidekick.cli').toggle { name = 'kiro', focus = true }
+end, { desc = 'Sidekick Toggle Kiro (default)' })
+map('n', '<leader>ac', function() require('sidekick.cli').toggle { name = 'claude', focus = true } end, { desc = 'Sidekick Toggle Claude (default)' })
+-- map('n', '<leader>ac', function() require('sidekick.cli').toggle { name = 'copilot', focus = true } end, { desc = 'Sidekick Toggle Copilot' })
+map('n', '<leader>ar', kiro_resume, { desc = 'Sidekick Resume Kiro Session (by id)' })
+map('n', '<leader>al', kiro_sessions_picker, { desc = 'Sidekick Recent Kiro Sessions (resume)' })
+map('n', '<leader>aL', select_session, { desc = 'Sidekick Select Running Session (attach)' })
 
 map('n', '<leader>as', function() require('sidekick.cli').select() end, { desc = 'Select CLI' })
 map('n', '<leader>ad', function() require('sidekick.cli').close() end, { desc = 'Detach a CLI Session' })

@@ -28,6 +28,8 @@ local dashboard = {
   },
 }
 
+local explorer = require 'plugins.snacks-explorer'
+
 require('snacks').setup {
   dashboard = dashboard,
 
@@ -43,20 +45,7 @@ require('snacks').setup {
   --   },
   -- },
 
-  explorer = {
-    list = {
-      keys = {
-        ['<C-p>'] = 'focus_preview',
-      },
-    },
-    -- win = {
-    --   list = {
-    --     keys = {
-    --       ['<C-p>'] = 'focus_preview',
-    --     },
-    --   },
-    -- },
-  },
+  explorer = explorer.opts,
 
   zen = {
     toggles = {
@@ -168,21 +157,7 @@ require('snacks').setup {
         sort = { fields = { 'score:desc', 'idx' } },
       },
 
-      explorer = {
-        win = {
-          list = {
-            keys = {
-              ['<C-p>'] = 'focus_preview',
-              -- the explorer list is a floating window, so smart-splits can't walk out of it
-              -- on its own; call it directly to keep <C-h/j/k/l> consistent with split navigation
-              ['<C-h>'] = function() require('smart-splits').move_cursor_left() end,
-              ['<C-j>'] = function() require('smart-splits').move_cursor_down() end,
-              ['<C-k>'] = function() require('smart-splits').move_cursor_up() end,
-              ['<C-l>'] = function() require('smart-splits').move_cursor_right() end,
-            },
-          },
-        },
-      },
+      explorer = explorer.source,
     },
   },
 
@@ -207,10 +182,6 @@ vim.keymap.set('n', '<leader>nd', function() Snacks.notifier.hide() end, { desc 
 vim.keymap.set('n', '<leader><leader>', function() Snacks.picker.smart() end, { desc = 'Srch Files' })
 vim.keymap.set('n', '<leader>.', function() Snacks.picker.recent() end, { desc = 'Buffers (active)' })
 vim.keymap.set('n', '<leader>/', function() Snacks.picker.grep() end, { desc = 'Srch Grep files' })
-
--- replace with an autocommand
-vim.keymap.set('n', '<leader>e', function() Snacks.explorer() end, { desc = 'Srch Grep files' })
-vim.keymap.set('n', '<leader>E', function() Snacks.explorer.reveal() end, { desc = 'Srch Grep files' })
 
 vim.keymap.set('n', '<leader>si', function() Snacks.picker.icons() end, { desc = 'Search Nerd icons' })
 vim.keymap.set('n', '<leader>sC', function() Snacks.picker.files { cwd = vim.fn.stdpath 'config' } end, { desc = ' Nvim [C]onfiguration files' })

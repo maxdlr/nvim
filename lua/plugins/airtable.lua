@@ -87,6 +87,7 @@ require('airtable').setup {
     },
 
     editable = {
+      { field = fieldNames.titre, type = 'text' },
       { field = fieldNames.status, type = 'select' },
       { field = fieldNames.lienPR, type = 'text' },
       { field = fieldNames.featureFlag, type = 'text' },

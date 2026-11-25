@@ -18,6 +18,9 @@ local plugins_dir = vim.fs.joinpath(vim.fn.stdpath 'config', 'lua', 'plugins')
 for file_name, type in vim.fs.dir(plugins_dir) do
   if type == 'file' and file_name:match '%.lua$' and file_name ~= 'init.lua' and file_name ~= 'snacks.lua' and file_name ~= 'snacks-explorer.lua' then
     local module = file_name:gsub('%.lua$', '')
-    require('plugins.' .. module)
+    -- pcall so one broken plugin file (e.g. a breaking upstream update) doesn't
+    -- abort the loop and silently skip every plugin loaded after it.
+    local ok, err = pcall(require, 'plugins.' .. module)
+    if not ok then vim.schedule(function() vim.notify(('Failed to load plugins.%s:\n%s'):format(module, err), vim.log.levels.ERROR) end) end
   end
 end

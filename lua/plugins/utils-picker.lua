@@ -15,11 +15,27 @@ local removeOrphanPlugins = function()
   vim.notify(string.format('Removed %d plugin(s): %s', #orphans, table.concat(orphans, ', ')), vim.log.levels.INFO)
 end
 
+-- Fetches over SSH while the plugins stay declared with https URLs: GitHub can block
+-- https from an IP (403 "Access to this site has been restricted") while SSH still works.
+-- vim.pack hands every git call Neovim's environment, and waits for the fetches before
+-- returning, so the rewrite lasts for this update only.
+local function updatePluginsOverSsh()
+  local count = tonumber(vim.env.GIT_CONFIG_COUNT) or 0
+  local saved = { vim.env.GIT_CONFIG_COUNT, vim.env['GIT_CONFIG_KEY_' .. count], vim.env['GIT_CONFIG_VALUE_' .. count] }
+  vim.env['GIT_CONFIG_KEY_' .. count] = 'url.git@github.com:.insteadOf'
+  vim.env['GIT_CONFIG_VALUE_' .. count] = 'https://github.com/'
+  vim.env.GIT_CONFIG_COUNT = tostring(count + 1)
+  local ok, err = pcall(vim.pack.update)
+  vim.env.GIT_CONFIG_COUNT, vim.env['GIT_CONFIG_KEY_' .. count], vim.env['GIT_CONFIG_VALUE_' .. count] = saved[1], saved[2], saved[3]
+  if not ok then error(err, 0) end
+end
+
 local cmds = {
   {
     icon = '󱐥',
     label = 'Update plugins',
-    action = function() vim.pack.update() end,
+    -- function() vim.pack.update() end,
+    action = updatePluginsOverSsh,
     color = '#D1FF1B',
   },
   {

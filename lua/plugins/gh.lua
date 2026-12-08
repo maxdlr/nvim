@@ -106,13 +106,13 @@ local prCmds = {
   },
 }
 
-vim.keymap.set('n', '<leader>gd', function() Snacks.picker.gh_diff { pr = ghPrNumber() } end, { desc = 'Diffs' })
+-- vim.keymap.set('n', '<leader>gd', function() Snacks.picker.gh_diff { pr = ghPrNumber() } end, { desc = 'Diffs' })
 
-vim.keymap.set(
-  'n',
-  '<leader>gp',
-  picker('Pr', prCmds, {
-    border_color = '#A1C7FF',
-  }),
-  { desc = '󰩤 Pr commands' }
-)
+-- vim.keymap.set(
+--   'n',
+--   '<leader>gp',
+--   picker('Pr', prCmds, {
+--     border_color = '#A1C7FF',
+--   }),
+--   { desc = '󰩤 Pr commands' }
+-- )

@@ -237,7 +237,14 @@ require('lualine').setup {
     lualine_b = { { 'windows' } },
     lualine_c = {},
     lualine_x = {},
-    lualine_y = {},
+    lualine_y = {
+      {
+        function()
+          local ok, prs = pcall(require, 'prs')
+          return ok and prs.statusline and prs.statusline() or ''
+        end,
+      },
+    },
     lualine_z = { { repo_name }, { 'branch' } },
   },
   inactive_sections = {},

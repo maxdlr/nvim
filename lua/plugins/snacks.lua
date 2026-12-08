@@ -33,6 +33,39 @@ local explorer = require 'plugins.snacks-explorer'
 require('snacks').setup {
   dashboard = dashboard,
 
+  -- lazygit runs in a float, so there is no nvim split to move to: jump straight
+  -- to the neighbouring wezterm pane. Only h/l, lazygit uses <C-j>/<C-k> to move commits.
+  lazygit = {
+    win = {
+      keys = {
+        wezterm_left = {
+          '<C-h>',
+          function() require('smart-splits-backend-wezterm').move 'left' end,
+          mode = 't',
+          desc = 'Move to the left wezterm pane',
+        },
+        wezterm_right = {
+          '<C-l>',
+          function() require('smart-splits-backend-wezterm').move 'right' end,
+          mode = 't',
+          desc = 'Move to the right wezterm pane',
+        },
+        wezterm_up = {
+          '<C-k>',
+          function() require('smart-splits-backend-wezterm').move 'up' end,
+          mode = 't',
+          desc = 'Move to the up wezterm pane',
+        },
+        wezterm_down = {
+          '<C-j>',
+          function() require('smart-splits-backend-wezterm').move 'down' end,
+          mode = 't',
+          desc = 'Move to the down wezterm pane',
+        },
+      },
+    },
+  },
+
   -- lazygit = {
   --   config = {
   --     os = {

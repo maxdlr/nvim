@@ -2,10 +2,8 @@
 vim.pack.add {
   Gh 'nvim-lua/plenary.nvim',
   Gh 'nvim-telescope/telescope.nvim',
-  { src = Gh 'maxdlr/airtable.nvim', version = 'main' },
+  { src = Gh 'maxdlr/airtable.nvim', version = 'v2' },
 }
-
-local picker = require('honcho').honcho_picker
 
 local fieldNames = {
   status = 'Status',
@@ -68,6 +66,8 @@ require('airtable').setup {
 
   default_filter = 'Mine',
 
+  menu = { border_color = '#D1FF1B' },
+
   buffer = {
     name = { field = fieldNames.titre },
     -- Map these to your team's actual Airtable field names
@@ -88,6 +88,7 @@ require('airtable').setup {
 
     editable = {
       { field = fieldNames.titre, type = 'text' },
+      { field = fieldNames.description, type = 'text' },
       { field = fieldNames.status, type = 'select' },
       { field = fieldNames.lienPR, type = 'text' },
       { field = fieldNames.featureFlag, type = 'text' },
@@ -110,6 +111,8 @@ require('airtable').setup {
   pickers = {
     {
       name = 'Mine',
+      icon = '🫱',
+      color = '#D1FF1B',
 
       filters = {
         { field = fieldNames.assignee, value = 'maxime@gedeon.io', by = 'email' },
@@ -140,6 +143,8 @@ require('airtable').setup {
 
     {
       name = 'Mine Prep',
+      icon = '🫱',
+      color = '#D1FF1B',
 
       filters = {
         { field = fieldNames.assignee, value = 'maxime@gedeon.io', by = 'email' },
@@ -167,6 +172,8 @@ require('airtable').setup {
 
     {
       name = 'Everyone',
+      icon = '🧑‍🤝‍🧑',
+      color = '#36FFFF',
 
       filters = {
         {
@@ -196,26 +203,5 @@ require('airtable').setup {
   },
 }
 
-local menu = {
-  {
-    icon = '🫱',
-    label = 'Mine',
-    action = function() require('airtable').open 'Mine' end,
-    color = '#D1FF1B',
-  },
-  {
-    icon = '🫱',
-    label = 'Pre Mine',
-    action = function() require('airtable').open 'Mine Prep' end,
-    color = '#D1FF1B',
-  },
-  {
-    icon = '🧑‍🤝‍🧑',
-    label = 'Everyone',
-    action = function() require('airtable').open 'Everyone' end,
-    color = '#36FFFF',
-  },
-}
-
 vim.keymap.set('n', '<leader>rr', function() require('airtable').resume() end, { desc = 'Airtable' })
-vim.keymap.set('n', '<leader>ra', picker('Airtable', menu, { border_color = '#D1FF1B' }), { desc = 'Airtable' })
+vim.keymap.set('n', '<leader>ra', function() require('airtable').menu() end, { desc = 'Airtable' })

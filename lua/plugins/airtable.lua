@@ -56,6 +56,7 @@ local status_result_line_prefix = {
 
 require('airtable').setup {
   -- export AIRTABLE_TOKEN="replace_me" in your env # — generate at airtable.com/create/tokens
+  -- os.getenv(M.options.token_env)
   token_env = 'AIRTABLE_TOKEN',
 
   -- Find your base id - https://support.airtable.com/articles/4688931572-finding-airtable-ids#finding-base-ids
@@ -115,7 +116,7 @@ require('airtable').setup {
       color = '#D1FF1B',
 
       filters = {
-        { field = fieldNames.assignee, value = 'maxime@gedeon.io', by = 'email' },
+        { field = fieldNames.assignee, value = os.getenv 'AIRTABLE_EMAIL', by = 'email' },
         {
           field = fieldNames.status,
           value = {

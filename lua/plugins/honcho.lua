@@ -10,23 +10,23 @@
 
 Honcho = require 'honcho'
 
--- local picker = Honcho.honcho_picker
+-- local picker = Honcho.picker
 
--- local separator = honcho.honcho_separator
+-- local separator = Honcho.separator
 -- local hl = vim.api.nvim_get_hl(0, { name = 'Normal' })
 
 -- local cmds = {
 --   {
 --     icon = '🧪',
 --     label = 'test command',
---     description = 'This is a test command',
+--     desc = 'This is a test command',
 --     action = function() print(vim.inspect 'test') end,
 --   },
 --
 --   {
 --     icon = '🦺',
 --     label = 'Some other test',
---     description = 'This is a test command',
+--     desc = 'This is a test command',
 --     action = function() print(vim.inspect 'test') end,
 --   },
 --   {
@@ -35,7 +35,7 @@ Honcho = require 'honcho'
 --   },
 --   {
 --     label = 'test command',
---     description = 'This is a test command',
+--     desc = 'This is a test command',
 --     action = function() print(vim.inspect 'test') end,
 --   },
 -- }

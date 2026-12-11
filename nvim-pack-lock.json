@@ -10,7 +10,7 @@
       "src": "https://github.com/carlos-algms/agentic.nvim"
     },
     "airtable.nvim": {
-      "rev": "dab7296307badc029440acc26e0ca8430db2fce8",
+      "rev": "cd0c6230b208bb8343cb23468324399394b5e2f0",
       "src": "https://github.com/maxdlr/airtable.nvim",
       "version": "'v2'"
     },
@@ -31,7 +31,7 @@
       "src": "https://github.com/moyiz/blink-emoji.nvim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "5113678af8e3c4d50ad47cceff40d333626f8f30",
+      "rev": "82ba815a86875fec8b71c8ab9acc19cd5207f909",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -44,7 +44,7 @@
       "src": "https://github.com/xzbdmw/colorful-menu.nvim"
     },
     "conform.nvim": {
-      "rev": "3b3a6a296e1bb25ae31d7f41db53be7913a3ed82",
+      "rev": "a4938f667f36de219b97becb363c6d2296150ef2",
       "src": "https://github.com/stevearc/conform.nvim"
     },
     "copilot-lsp": {
@@ -80,7 +80,7 @@
       "src": "https://github.com/ibhagwan/fzf-lua"
     },
     "gitsigns.nvim": {
-      "rev": "43522561d6c6db677c3fc45c875c9680247eee61",
+      "rev": "c932f605baf74156ecfd2f6de4e498cdb815e310",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "grug-far.nvim": {
@@ -88,8 +88,9 @@
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "honcho.nvim": {
-      "rev": "cfa32cfd1832a004d0a4258b4569a1501608bc23",
-      "src": "https://github.com/maxdlr/honcho.nvim"
+      "rev": "6ea77ffb8e5bff3990d28cfe4a487a0ceed192ae",
+      "src": "https://github.com/maxdlr/honcho.nvim",
+      "version": "'v2'"
     },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
@@ -116,7 +117,7 @@
       "src": "https://github.com/mason-org/mason.nvim"
     },
     "mini.nvim": {
-      "rev": "98b42cdb64ca6ab36ec4f5a623f983a9fd579a96",
+      "rev": "040748f045a874174257a79a5cb3ac3e4d74e3bf",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
     "multicursor.nvim": {
@@ -168,7 +169,7 @@
       "src": "https://github.com/chrisgrieser/nvim-spider"
     },
     "nvim-treesitter": {
-      "rev": "5cd21b87616e532f40c0dea11ec35b42e3301d17",
+      "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -181,7 +182,7 @@
       "src": "https://github.com/windwp/nvim-ts-autotag"
     },
     "nvim-web-devicons": {
-      "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
+      "rev": "ff24e6b2dca4468aceb55418aa6938273dadb8eb",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "persistence.nvim": {
@@ -193,7 +194,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "prs.nvim": {
-      "rev": "2d5d27df41c0f6af36ea617d2bdcd06d0097a27b",
+      "rev": "754a075a4ddbe56717c9c27ca07d8ec834df6f2f",
       "src": "https://github.com/maxdlr/prs.nvim",
       "version": "'main'"
     },
@@ -202,7 +203,7 @@
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "sidekick.nvim": {
-      "rev": "3d80a47e6375f6d647c9695d3afea6fa1b3275df",
+      "rev": "eceeccc458b7ffc5fb90da431cfd8d7fa49e56e1",
       "src": "https://github.com/folke/sidekick.nvim"
     },
     "skipper.nvim": {
@@ -218,7 +219,7 @@
       "src": "https://github.com/sphamba/smear-cursor.nvim"
     },
     "snacks.nvim": {
-      "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",
+      "rev": "e620d0144be6c3fba16026e94a98d4a56d56f1d1",
       "src": "https://github.com/folke/snacks.nvim"
     },
     "telescope-fzf-native.nvim": {
@@ -246,7 +247,7 @@
       "src": "https://github.com/xiyaowong/transparent.nvim"
     },
     "trouble.nvim": {
-      "rev": "bd67efe408d4816e25e8491cc5ad4088e708a69a",
+      "rev": "2013559c707ee997a205b29fb21cdde058bb9ad7",
       "src": "https://github.com/folke/trouble.nvim"
     },
     "vim-repeat": {

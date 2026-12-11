@@ -1,6 +1,7 @@
 vim.pack.add { Gh 'lewis6991/gitsigns.nvim' }
 local gitsigns = require 'gitsigns'
-local picker = require('honcho').honcho_picker
+local honcho = require 'honcho'
+local picker = honcho.picker
 
 gitsigns.setup {
   signs = {
@@ -73,20 +74,22 @@ gitsigns.setup {
   end,
 }
 
-local vCmds = {
-  {
-    icon = '',
-    label = 'Stage Selection',
-    action = function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end,
-    color = '#70E354',
-  },
-  {
-    icon = '',
-    label = 'Reset Selection',
-    action = function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end,
-    color = '#E35454',
-  },
-}
+local function vCmds(ctx)
+  return {
+    {
+      icon = '',
+      label = 'Stage Selection',
+      action = function() gitsigns.stage_hunk(ctx.range) end,
+      color = '#70E354',
+    },
+    {
+      icon = '',
+      label = 'Reset Selection',
+      action = function() gitsigns.reset_hunk(ctx.range) end,
+      color = '#E35454',
+    },
+  }
+end
 
 local nCmds = {
   {
@@ -113,10 +116,7 @@ local nCmds = {
     action = gitsigns.setqflist,
     color = '#51FFFF',
   },
-  {
-    label = '------Hunk---------',
-    action = false,
-  },
+  honcho.separator 'Hunk',
   {
     icon = '',
     label = 'Stage Hunk',
@@ -129,10 +129,7 @@ local nCmds = {
     action = gitsigns.reset_hunk,
     color = '#E35454',
   },
-  {
-    label = '------Buffer-------',
-    action = false,
-  },
+  honcho.separator 'Buffer',
   {
     icon = '',
     label = 'Stage Buffer',

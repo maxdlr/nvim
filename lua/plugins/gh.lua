@@ -1,4 +1,4 @@
-local picker = require('honcho').honcho_picker
+local picker = require('honcho').picker
 
 local function ghPrUrl() return vim.fn.system('gh pr view --json url -q .url'):gsub('%s+$', '') end
 local function ghPrNumber() return vim.fn.system('gh pr view --json number -q .number'):gsub('%s+$', '') end

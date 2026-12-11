@@ -18,7 +18,7 @@ local blink_disabled_filetypes = {
 }
 
 require('blink.cmp').setup {
-  enabled = function() return not blink_disabled_filetypes[vim.bo.filetype] end,
+  enabled = function() return not blink_disabled_filetypes[vim.bo.filetype] and vim.b.completion ~= false end,
 
   keymap = {
 

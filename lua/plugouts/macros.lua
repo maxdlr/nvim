@@ -1,4 +1,4 @@
-local picker = require('honcho').honcho_picker
+local picker = require('honcho').picker
 
 ---@param snippet string|function
 ---@param opts {prompt: string, from_register: string?}

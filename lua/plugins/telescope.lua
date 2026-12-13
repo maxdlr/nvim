@@ -4,11 +4,11 @@ local telescope_plugins = {
   Gh 'nvim-telescope/telescope.nvim',
   Gh 'nvim-telescope/telescope-ui-select.nvim',
 }
-if vim.fn.executable 'make' == 1 then table.insert(telescope_plugins, Gh 'nvim-telescope/telescope-fzf-native.nvim') end
-
 vim.pack.add(telescope_plugins)
 
-local telescope_entry_maker = require 'plugins.telescope-entry-maker'
+local lazy = require 'utils.lazy'
+
+vim.g.loaded_telescope = 1 -- stop plugin/telescope.lua from defining :Telescope before load() ran setup
 
 -- Highlight groups for the custom entry makers. All use default = true so an
 -- explicit user override (or colorscheme) wins; links keep them theme-aware.
@@ -45,6 +45,20 @@ local focus_preview = function(prompt_bufnr)
   vim.cmd(string.format('noautocmd lua vim.api.nvim_set_current_win(%s)', winid))
 end
 
+local original_ui_select = vim.ui.select
+local load
+
+local function stub_ui_select(...)
+  load()
+  return vim.ui.select(...)
+end
+vim.ui.select = stub_ui_select
+
+load = lazy.once(function()
+vim.g.loaded_telescope = nil
+-- executable() is ~14ms on the first call: only pay it when telescope is really used
+if vim.fn.executable 'make' == 1 then vim.pack.add { Gh 'nvim-telescope/telescope-fzf-native.nvim' } end
+vim.cmd.runtime 'plugin/telescope.lua'
 -- See `:help telescope` and `:help telescope.setup()`
 require('telescope').setup {
   -- You can put your default mappings / updates / etc. in here
@@ -97,6 +111,26 @@ require('telescope').setup {
   },
 }
 
+-- Enable Telescope extensions if they are installed
+pcall(require('telescope').load_extension, 'fzf')
+pcall(require('telescope').load_extension, 'ui-select')
+pcall(require('telescope').load_extension, 'yank_history')
+pcall(require('telescope').load_extension, 'repo')
+if vim.ui.select == stub_ui_select then vim.ui.select = original_ui_select end
+end)
+
+lazy.on_cmd('Telescope', load)
+
+---@type table<string, fun(...)>
+local builtin = setmetatable({}, {
+  __index = function(_, name)
+    return function(...)
+      load()
+      return require('telescope.builtin')[name](...)
+    end
+  end,
+})
+
 vim.api.nvim_create_autocmd('User', {
   group = vim.api.nvim_create_augroup('telescope-previewer-loaded', { clear = true }),
   pattern = 'TelescopePreviewerLoaded',
@@ -107,14 +141,8 @@ vim.api.nvim_create_autocmd('User', {
   end,
 })
 
--- Enable Telescope extensions if they are installed
-pcall(require('telescope').load_extension, 'fzf')
-pcall(require('telescope').load_extension, 'ui-select')
-pcall(require('telescope').load_extension, 'yank_history')
-pcall(require('telescope').load_extension, 'repo')
 
 -- See `:help telescope.builtin`
-local builtin = require 'telescope.builtin'
 -- vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = 'Help' })
 -- vim.keymap.set('n', '<leader>sH', builtin.highlights, { desc = 'Telescope highlights' })
 -- vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = 'Keymaps' })
@@ -188,8 +216,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
 -- Shortcut for searching your Neovim configuration files
 -- vim.keymap.set('n', '<leader>sC', function() builtin.find_files { cwd = vim.fn.stdpath 'config' } end, { desc = ' Nvim [C]onfiguration files' })
 
-vim.keymap.set('n', '<leader>\\', function() builtin.grep_string{
-  entry_maker = telescope_entry_maker.grep_entry_maker { cwd = vim.fn.expand '%:p:h' },
+vim.keymap.set('n', '<leader>\\', function() load() builtin.grep_string{
+  entry_maker = require('plugins.telescope-entry-maker').grep_entry_maker { cwd = vim.fn.expand '%:p:h' },
         layout_strategy = 'vertical',
       layout_config = {
     width = 0.6,
@@ -211,3 +239,5 @@ vim.keymap.set('n', '<leader>\\', function() builtin.grep_string{
 --   end,
 --   { desc = 'Find files in parent directory' }
 -- )
+
+return { load = load }

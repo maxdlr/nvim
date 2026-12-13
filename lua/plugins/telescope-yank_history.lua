@@ -3,6 +3,7 @@
 local yank_history_excludes = { ' ', '\n' }
 
 vim.keymap.set('n', '<leader>p', function()
+  require('plugins.telescope').load()
   local yh = require 'yanky.telescope.yank_history'
   require('yanky.telescope.mapping').state.is_visual = false
 

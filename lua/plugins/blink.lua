@@ -17,7 +17,7 @@ local blink_disabled_filetypes = {
   -- AgenticChat = true,
 }
 
-require('blink.cmp').setup {
+local blink_opts = {
   enabled = function() return not blink_disabled_filetypes[vim.bo.filetype] and vim.b.completion ~= false end,
 
   keymap = {
@@ -348,3 +348,5 @@ require('blink.cmp').setup {
   -- Shows a signature help window while you type arguments for a function
   signature = { enabled = true },
 }
+
+require('utils.lazy').on({ 'InsertEnter', 'CmdlineEnter' }, function() require('blink.cmp').setup(blink_opts) end)

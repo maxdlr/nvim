@@ -23,6 +23,10 @@ local markerGroupsPlugins = { Gh 'nvim-lua/plenary.nvim', Gh 'ibhagwan/fzf-lua',
 vim.pack.add(markerGroupsPlugins)
 
 vim.pack.add { Gh 'jameswolensky/marker-groups.nvim' }
-require('marker-groups').setup {
-  picker = 'snacks',
-}
+
+local lazy = require 'utils.lazy'
+local load = lazy.once(function() require('marker-groups').setup { picker = 'snacks' } end)
+
+vim.g.marker_groups_setup_called = true -- stops the plugin's own default-config setup() on VimEnter, which would win over ours
+lazy.after_ui(load)
+lazy.on_cmd({ 'MarkerAdd', 'MarkerList', 'MarkerEdit', 'MarkerRemove', 'MarkerGroupsCreate', 'MarkerGroupsSelect', 'MarkerGroupsList', 'MarkerGroupsView' }, load)

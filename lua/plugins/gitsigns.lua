@@ -1,9 +1,12 @@
-vim.pack.add { Gh 'lewis6991/gitsigns.nvim' }
-local gitsigns = require 'gitsigns'
+---@type { spec: vim.pack.Spec }?
+local gitsigns_plug
+-- A no-op `load` keeps plugin/gitsigns.lua (an eager default setup(), ~17ms) from being sourced
+vim.pack.add({ Gh 'lewis6991/gitsigns.nvim' }, { load = function(plug) gitsigns_plug = plug end })
+local lazy = require 'utils.lazy'
 local honcho = require 'honcho'
 local picker = honcho.picker
 
-gitsigns.setup {
+local gitsigns_opts = {
   signs = {
     add = { text = '+' },
     change = { text = '~' },
@@ -32,7 +35,7 @@ gitsigns.setup {
       if vim.wo.diff then
         vim.cmd.normal { ']c', bang = true }
       else
-        gitsigns.nav_hunk 'next'
+        require('gitsigns').nav_hunk 'next'
       end
     end, { desc = 'Jump to next git [c]hange' })
 
@@ -40,7 +43,7 @@ gitsigns.setup {
       if vim.wo.diff then
         vim.cmd.normal { '[c', bang = true }
       else
-        gitsigns.nav_hunk 'prev'
+        require('gitsigns').nav_hunk 'prev'
       end
     end, { desc = 'Jump to previous git [c]hange' })
 
@@ -73,6 +76,22 @@ gitsigns.setup {
     -- map({ 'o', 'x' }, 'ih', gitsigns.select_hunk)
   end,
 }
+
+local load = lazy.once(function()
+  if gitsigns_plug then vim.cmd.packadd { vim.fn.escape(gitsigns_plug.spec.name, ' '), bang = true } end
+  require('gitsigns').setup(gitsigns_opts)
+end)
+lazy.on({ 'BufReadPre', 'BufNewFile' }, load)
+
+---@type table<string, fun(...)>
+local gitsigns = setmetatable({}, {
+  __index = function(_, name)
+    return function(...)
+      load()
+      return require('gitsigns')[name](...)
+    end
+  end,
+})
 
 local function vCmds(ctx)
   return {

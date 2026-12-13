@@ -10,9 +10,9 @@
       "src": "https://github.com/carlos-algms/agentic.nvim"
     },
     "airtable.nvim": {
-      "rev": "cd0c6230b208bb8343cb23468324399394b5e2f0",
+      "rev": "ce85c87e3836765d7224ca28df77382d16fb5d00",
       "src": "https://github.com/maxdlr/airtable.nvim",
-      "version": "'v2'"
+      "version": "'main'"
     },
     "auto-save.nvim": {
       "rev": "141e5b4cb5df51e659fc039e25d227360f4dffcd",
@@ -88,9 +88,14 @@
       "src": "https://github.com/MagicDuck/grug-far.nvim"
     },
     "honcho.nvim": {
-      "rev": "6ea77ffb8e5bff3990d28cfe4a487a0ceed192ae",
+      "rev": "f97b5fea7764d4911177b9062d085014a24ef508",
       "src": "https://github.com/maxdlr/honcho.nvim",
-      "version": "'v2'"
+      "version": "'main'"
+    },
+    "kcrew.nvim": {
+      "rev": "c7cb462fb984f24aa187126f577caefa710c9840",
+      "src": "https://github.com/maxdlr/kcrew.nvim",
+      "version": "'main'"
     },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
@@ -194,7 +199,7 @@
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
     "prs.nvim": {
-      "rev": "754a075a4ddbe56717c9c27ca07d8ec834df6f2f",
+      "rev": "90dfb013e75f766e656f01e1bb3a26fece434cda",
       "src": "https://github.com/maxdlr/prs.nvim",
       "version": "'main'"
     },

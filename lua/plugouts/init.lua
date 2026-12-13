@@ -6,7 +6,7 @@
 vim.pack.add {
   Gh 'nvim-lua/plenary.nvim',
   Gh 'nvim-telescope/telescope.nvim',
-  { src = Gh 'maxdlr/honcho.nvim', version = 'v2' },
+  { src = Gh 'maxdlr/honcho.nvim', version = 'main' },
 }
 
 -- Iterate over all Lua files plugouts commands directory and load them

@@ -9,7 +9,7 @@ require 'plugins.snacks'
 vim.pack.add {
   Gh 'nvim-lua/plenary.nvim',
   Gh 'nvim-telescope/telescope.nvim',
-  { src = Gh 'maxdlr/honcho.nvim', version = 'v2' },
+  { src = Gh 'maxdlr/honcho.nvim', version = 'main' },
   Gh 'mrjones2014/smart-splits.nvim',
 }
 

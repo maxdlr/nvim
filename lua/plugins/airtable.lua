@@ -2,7 +2,7 @@
 vim.pack.add {
   Gh 'nvim-lua/plenary.nvim',
   Gh 'nvim-telescope/telescope.nvim',
-  { src = Gh 'maxdlr/airtable.nvim', version = 'v2' },
+  { src = Gh 'maxdlr/airtable.nvim', version = 'main' },
 }
 
 local fieldNames = {
@@ -89,6 +89,7 @@ require('airtable').setup {
 
     editable = {
       { field = fieldNames.titre, type = 'text' },
+      { field = fieldNames.reviewers, type = 'select' },
       { field = fieldNames.description, type = 'text' },
       { field = fieldNames.status, type = 'select' },
       { field = fieldNames.lienPR, type = 'text' },

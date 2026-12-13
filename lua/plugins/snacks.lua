@@ -226,9 +226,31 @@ vim.keymap.set('n', '<leader>nn', function() Snacks.picker.notifications { confi
 vim.keymap.set('n', '<leader>nd', function() Snacks.notifier.hide() end, { desc = 'Notifications' })
 
 -- pickers
-vim.keymap.set('n', '<leader><leader>', function() Snacks.picker.smart() end, { desc = 'Srch Files' })
+-- ./dev is usually gitignored local scratch; search it anyway, as an extra source so the
+-- rest of the repo keeps its ignore rules.
+local function dev_source(source)
+  if vim.fn.isdirectory 'dev' == 0 then return nil end
+  return { source = source, dirs = { 'dev' }, hidden = true, ignored = true }
+end
+
+vim.keymap.set('n', '<leader><leader>', function()
+  local dev = dev_source 'files'
+  if not dev then return Snacks.picker.smart() end
+  Snacks.picker.smart { multi = { 'buffers', 'recent', 'files', dev } }
+end, { desc = 'Srch Files' })
 vim.keymap.set('n', '<leader>.', function() Snacks.picker.recent() end, { desc = 'Buffers (active)' })
-vim.keymap.set('n', '<leader>/', function() Snacks.picker.grep() end, { desc = 'Srch Grep files' })
+vim.keymap.set('n', '<leader>/', function()
+  local dev = dev_source 'grep'
+  if not dev then return Snacks.picker.grep() end
+  Snacks.picker.pick {
+    title = 'Grep',
+    multi = { { source = 'grep', exclude = { '/dev/' } }, dev },
+    format = 'file',
+    live = true,
+    supports_live = true,
+    show_empty = true,
+  }
+end, { desc = 'Srch Grep files' })
 
 vim.keymap.set('n', '<leader>si', function() Snacks.picker.icons() end, { desc = 'Search Nerd icons' })
 vim.keymap.set('n', '<leader>sC', function() Snacks.picker.files { cwd = vim.fn.stdpath 'config' } end, { desc = ' Nvim [C]onfiguration files' })

@@ -20,7 +20,8 @@ require('which-key').setup {
     { '<leader>g', group = ' Git', mode = { 'n' } },
     { '<leader>gs', icon = '󰍜' },
     { '<leader>gp', icon = '󰍜' },
-    { '<leader>gr', icon = '󰍜' },
+
+    { '<leader>kk', icon = 'Kiro' },
 
     { '<leader>h', icon = '󰍜' },
     { '<leader>m', icon = '󱘈', group = ' Markers', mode = { 'n' } },

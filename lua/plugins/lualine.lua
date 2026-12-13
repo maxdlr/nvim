@@ -244,6 +244,12 @@ require('lualine').setup {
           return ok and prs.statusline and prs.statusline() or ''
         end,
       },
+      {
+        function()
+          local ok, kcrew = pcall(require, 'kcrew')
+          return ok and kcrew.statusline and kcrew.statusline() or ''
+        end,
+      },
     },
     lualine_z = { { repo_name }, { 'branch' } },
   },

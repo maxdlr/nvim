@@ -93,7 +93,7 @@
       "version": "'main'"
     },
     "kcrew.nvim": {
-      "rev": "c7cb462fb984f24aa187126f577caefa710c9840",
+      "rev": "9c405310106269176954bfded30b4dd4d935cdcc",
       "src": "https://github.com/maxdlr/kcrew.nvim",
       "version": "'main'"
     },

@@ -212,7 +212,14 @@ require('lualine').setup {
     },
     lualine_x = {
       { 'searchcount', color = { fg = yellow, gui = 'italic,bold' } },
-      { 'diff', symbols = symbols },
+      {
+        'diff',
+        -- symbols = symbols,
+        source = function()
+          local status = vim.b.gitsigns_status_dict
+          if status then return { added = status.added, modified = status.changed, removed = status.removed } end
+        end,
+      },
     },
     lualine_y = {},
     lualine_z = {},

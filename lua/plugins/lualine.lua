@@ -123,7 +123,7 @@ require('lualine').setup {
                   pattern = '^Airtable.*',
                   replacement = function()
                     if #buf_name > 50 then
-                      return buf_name:sub(1, 50) .. '...'
+                      return buf_name:sub(1, 20) .. '...'
                     else
                       return buf_name
                     end

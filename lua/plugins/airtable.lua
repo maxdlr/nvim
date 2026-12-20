@@ -1,8 +1,9 @@
 -- 23ae04a1-c71a-4bfd-bbaf-468ae29462ee
 vim.pack.add {
   Gh 'nvim-lua/plenary.nvim',
-  Gh 'nvim-telescope/telescope.nvim',
-  { src = Gh 'maxdlr/airtable.nvim', version = 'main' },
+  Gh 'folke/snacks.nvim',
+  { src = Gh 'maxdlr/honcho.nvim', version = 'main' },
+  { src = Gh 'maxdlr/airtable.nvim', version = 'v3' },
 }
 
 local fieldNames = {
@@ -71,6 +72,29 @@ require('airtable').setup {
 
   buffer = {
     name = { field = fieldNames.titre },
+
+    -- Panes of the record view, top to bottom. width: 'full' | 'half' (two halves sit side by side).
+    -- Fields listed in no pane go to a last 'Other' pane. { comments = true } is the comments pane.
+    layout = {
+      {
+        title = 'Meta',
+        width = 'half',
+        fields = {
+          fieldNames.status,
+          fieldNames.priority,
+          fieldNames.reviewers,
+          fieldNames.qaAssignee,
+          fieldNames.createdBy,
+          fieldNames.lastStatusChange,
+        },
+      },
+      { title = 'Links', width = 'half', fields = { fieldNames.lienPR, fieldNames.featureFlag } },
+      { title = 'Description', fields = { fieldNames.description } },
+      { title = 'Todo Dev', width = 'half', fields = { fieldNames.todoDev } },
+      { title = 'QA', width = 'half', fields = { fieldNames.qa } },
+      { comments = true },
+    },
+
     -- Map these to your team's actual Airtable field names
     fields = {
       { key = 'Title', field = fieldNames.titre },
@@ -149,7 +173,7 @@ require('airtable').setup {
       color = '#D1FF1B',
 
       filters = {
-        { field = fieldNames.assignee, value = 'maxime@gedeon.io', by = 'email' },
+        { field = fieldNames.assignee, value = os.getenv 'AIRTABLE_EMAIL', by = 'email' },
         {
           field = fieldNames.status,
           value = {

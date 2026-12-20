@@ -76,6 +76,13 @@ require('snacks').setup {
           mode = 't',
           desc = 'Move to the down wezterm pane',
         },
+        -- Hides the float: lazygit and a push it runs keep going, <leader>gg brings it back.
+        hide = {
+          '<C-q>',
+          function(self) self:hide() end,
+          mode = 't',
+          desc = 'Hide lazygit, it keeps running',
+        },
       },
     },
   },

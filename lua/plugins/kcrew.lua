@@ -4,7 +4,9 @@ vim.pack.add {
   { src = Gh 'maxdlr/kcrew.nvim', version = 'main' },
 }
 
-require('kcrew').setup {}
+require('kcrew').setup {
+  chat = { max_messages = 12 },
+}
 
 vim.keymap.set('n', '<leader>kk', '<cmd>Kcrew<cr>', { desc = 'Kcrew' })
 vim.keymap.set('n', '<leader>kb', '<cmd>Kcrew bots<cr>', { desc = 'Kcrew bots' })

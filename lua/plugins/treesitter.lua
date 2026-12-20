@@ -20,8 +20,14 @@ local function treesitter_try_attach(buf, language)
 
   -- Enable treesitter based folds
   -- For more info on folds see `:help folds`
-  vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-  vim.wo.foldmethod = 'expr'
+  --- Real files only: on plugin buffers (kcrew chats) the folds are recomputed on every append.
+  if vim.bo[buf].buftype == '' then
+    local win = vim.fn.bufwinid(buf)
+    if win ~= -1 then
+      vim.wo[win][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+      vim.wo[win][0].foldmethod = 'expr'
+    end
+  end
 
   -- Check if treesitter indentation is available for this language, and if so enable it
   -- in case there is no indent query, the indentexpr will fallback to the vim's built in one

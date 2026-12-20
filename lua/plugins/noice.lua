@@ -33,6 +33,7 @@ require('noice').setup {
       ['cmp.entry.get_documentation'] = true,
     },
   },
+  popupmenu = { enabled = false },
   routes = {
     {
       filter = {
